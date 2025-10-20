@@ -76,8 +76,8 @@ struct MyPlanView: View {
 
                     Spacer()
 
-                    Button("Start") {
-                        store.send(.sessionTapped(index))
+                    Button("Did It") {
+                        store.send(.sessionDidTap(index))
                     }
                     .frame(minWidth: 100)
                     .foregroundColor(.black)
