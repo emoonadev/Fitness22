@@ -99,21 +99,11 @@ private extension MyPlanFeature {
     
     func checkIfShouldScrollToNext(state: inout State) -> Effect<Action> {
         if state.isSessionsLoaded, state.isCompletedSessionsLoaded {
-            let nextIncompleteSessionIndex = findNextIncompleteSessionIndex(sessions: state.sessions, completedIndexes: state.completedSessionsIndexes)
+            let nextIncompleteSessionIndex = state.sessions.indices.first { !state.completedSessionsIndexes.contains($0) }
             state.scrollToSessionIndex = nextIncompleteSessionIndex
         }
         
         return .none
-    }
-    
-    func findNextIncompleteSessionIndex(sessions: [Session], completedIndexes: Set<Int>) -> Int? {
-        for (index, _) in sessions.enumerated() {
-            if !completedIndexes.contains(index) {
-                return index
-            }
-        }
-        
-        return nil
     }
     
 }
