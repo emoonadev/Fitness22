@@ -5,7 +5,7 @@
 //  Created by Mickael Belhassen on 20/10/2025.
 //
 
-struct Session: Codable {
+struct Session: Codable, Equatable {
     let length: Int
     let quoteAuthor: String
     let quote: String

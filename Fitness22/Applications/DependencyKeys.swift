@@ -23,3 +23,19 @@ extension DependencyValues {
     }
     
 }
+
+// MARK: - Session Manager
+
+extension DependencyValues {
+    
+    var sessionManager: any SessionManagerService {
+        get { self[SessionManager.self] }
+        set { self[SessionManager.self] = newValue }
+    }
+    
+    var mockSessionManager: any SessionManagerService {
+        get { self[MockSessionManager.self] }
+        set { self[MockSessionManager.self] = newValue }
+    }
+    
+}

@@ -6,8 +6,11 @@
 //
 
 import SwiftUI
+import ComposableArchitecture
 
 struct MyPlanView: View {
+    let store: StoreOf<MyPlanFeature>
+
     let items: [Color] = (1...10).map { _ in Self.randomColor }
     
     var body: some View {
@@ -16,6 +19,9 @@ struct MyPlanView: View {
                 .fill(color.gradient)
                 .frame(width: 200, height: 200)
                 .padding(.horizontal, 4)
+        }
+        .onAppear {
+            store.send(.onAppear)
         }
     }
 }
@@ -31,6 +37,3 @@ private extension MyPlanView {
     }
 }
 
-#Preview {
-    MyPlanView()
-}

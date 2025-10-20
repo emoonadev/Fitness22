@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import ComposableArchitecture
 
 struct AppView: View {
     
@@ -13,12 +14,18 @@ struct AppView: View {
     
     var body: some View {
         TabView(selection: $selectedTab) {
-            MyPlanView()
-                .tabItem {
-                    Image(selectedTab == 0 ? .tabBarMyplanSelected : .tabBarMyplanSelected)
-                    Text("My Plan")
+            MyPlanView(
+                store: Store(initialState: MyPlanFeature.State()) {
+                    MyPlanFeature()
+                } withDependencies: {
+                    $0.sessionManager = MockSessionManager()
                 }
-                .tag(0)
+            )
+            .tabItem {
+                Image(selectedTab == 0 ? .tabBarMyplanSelected : .tabBarMyplanSelected)
+                Text("My Plan")
+            }
+            .tag(0)
             
             Text("Library")
                 .tabItem {

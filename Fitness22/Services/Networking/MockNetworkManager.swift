@@ -6,13 +6,15 @@
 //
 
 import Foundation
+import ComposableArchitecture
 
-final class MockNetworkManager: NetworkManagerService {
+final class MockNetworkManager: NetworkManagerService, DependencyKey {
+    static var liveValue: any NetworkManagerService = MockNetworkManager()
     
-    func perform<Model: Codable>(_ route: APIRoute) async throws -> ServerResponse<Model> {
+    func perform<Model: Codable>(_ route: APIRoute) async throws -> Model? {
         switch route {
-            case .getSession:
-                try await loadSessionsData()
+            case .getSessions:
+            try await loadSessionsData().data
         }
     }
     
