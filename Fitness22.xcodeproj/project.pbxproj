@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D7191FE22EA6132D0045CE2C /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = D7191FE12EA6132D0045CE2C /* ComposableArchitecture */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		D7191FC72EA60A9F0045CE2C /* Fitness22.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fitness22.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D7191FE22EA6132D0045CE2C /* ComposableArchitecture in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = Fitness22;
 			packageProductDependencies = (
+				D7191FE12EA6132D0045CE2C /* ComposableArchitecture */,
 			);
 			productName = Fitness22;
 			productReference = D7191FC72EA60A9F0045CE2C /* Fitness22.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = D7191FBE2EA60A9F0045CE2C;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D7191FE02EA6132D0045CE2C /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D7191FC82EA60A9F0045CE2C /* Products */;
 			projectDirPath = "";
@@ -332,6 +341,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D7191FE02EA6132D0045CE2C /* XCRemoteSwiftPackageReference "swift-composable-architecture" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-composable-architecture";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.22.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D7191FE12EA6132D0045CE2C /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D7191FE02EA6132D0045CE2C /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
+			productName = ComposableArchitecture;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D7191FBF2EA60A9F0045CE2C /* Project object */;
 }
