@@ -17,7 +17,7 @@ struct MyPlanFeature {
         var completedSessionsIndexes = Set<Int>()
         var isSessionsLoaded = false
         var isCompletedSessionsLoaded = false
-        var shouldScrollToNextSession = false
+        var scrollToSessionIndex: Int? = nil
     }
         
     enum Action {
@@ -29,7 +29,7 @@ struct MyPlanFeature {
         case displayErrorMSG(String)
         case sessionsDidMarkAsCompleted(Int)
         case sessionDidTap(Int)
-        case scrollToNextIncompleteSession
+        case scrollCompleted
     }
     
     // MARK: Dependencies
@@ -83,19 +83,37 @@ struct MyPlanFeature {
                 }
             case let .sessionsDidMarkAsCompleted(index):
                 state.completedSessionsIndexes.insert(index)
-            case .scrollToNextIncompleteSession:
-                state.shouldScrollToNextSession = true
+            case .scrollCompleted:
+                state.scrollToSessionIndex = nil
             }
             
             return .none
         }
     }
     
+}
+
+// MARK: - Helper methods
+
+private extension MyPlanFeature {
+    
     func checkIfShouldScrollToNext(state: inout State) -> Effect<Action> {
-        if state.isSessionsLoaded && state.isCompletedSessionsLoaded {
-            return .send(.scrollToNextIncompleteSession)
+        if state.isSessionsLoaded, state.isCompletedSessionsLoaded {
+            let nextIncompleteSessionIndex = findNextIncompleteSessionIndex(sessions: state.sessions, completedIndexes: state.completedSessionsIndexes)
+            state.scrollToSessionIndex = nextIncompleteSessionIndex
         }
         
         return .none
     }
+    
+    func findNextIncompleteSessionIndex(sessions: [Session], completedIndexes: Set<Int>) -> Int? {
+        for (index, _) in sessions.enumerated() {
+            if !completedIndexes.contains(index) {
+                return index
+            }
+        }
+        
+        return nil
+    }
+    
 }
