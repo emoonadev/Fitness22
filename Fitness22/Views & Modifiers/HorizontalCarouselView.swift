@@ -10,47 +10,59 @@ import SwiftUI
 struct HorizontalCarouselView<Content: View, Item: Hashable>: View {
     let items: [Item]
     let content: (Item, Int) -> Content
+    let scrollToIndex: Int?
+    let onScrollComplete: (() -> Void)?
 
     @State private var focusedItem: Int = 0
     @State private var itemSize: CGSize = .zero
+    @State var isFrameConfigured = false
 
-    init(
-        items: [Item],
-        @ViewBuilder content: @escaping (Item, Int) -> Content
-    ) {
+    init(items: [Item], recommendedSize: CGSize, scrollToIndex: Int? = nil, onScrollComplete: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item, Int) -> Content) {
         self.items = items
+        self.itemSize = recommendedSize
+        self.scrollToIndex = scrollToIndex
+        self.onScrollComplete = onScrollComplete
         self.content = content
     }
 
     var body: some View {
         GeometryReader { geometry in
-            ScrollView(.horizontal) {
-                LazyHStack {
-                    ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                        GeometryReader { itemGeometry in
-                            let scale = calculateScale(
-                                for: index,
-                                itemGeometry: itemGeometry,
-                                containerGeometry: geometry
-                            )
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    LazyHStack {
+                        ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                            GeometryReader { itemGeometry in
+                                let scale = calculateScale(
+                                    for: index,
+                                    itemGeometry: itemGeometry,
+                                    containerGeometry: geometry
+                                )
 
-                            content(item, index)
-                                .readFrame { rect in
-                                    guard itemSize == .zero else { return }
-                                    itemSize = rect.size
-                                }
-                                .scaleEffect(scale)
+                                content(item, index)
+                                    .padding(.top)
+                                    .scaleEffect(scale)
+                            }
+                            .frame(width: itemSize.width > 0 ? itemSize.width : nil)
+                            .id(index)
                         }
-                        .frame(width: itemSize.width > 0 ? itemSize.width : nil)
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.viewAligned)
+                .safeAreaPadding(.horizontal, itemSize.width > 0 ? (geometry.size.width - itemSize.width) / 2 : 0)
+                .onScrollTargetVisibilityChange(idType: Int.self) { targetIDs in
+                    if let firstID = targetIDs.first {
+                        focusedItem = firstID
                     }
                 }
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.viewAligned)
-            .safeAreaPadding(.horizontal, itemSize.width > 0 ? (geometry.size.width - itemSize.width) / 2 : 0)
-            .onScrollTargetVisibilityChange(idType: Int.self) { targetIDs in
-                if let firstID = targetIDs.first {
-                    focusedItem = firstID
+                .onChange(of: scrollToIndex) { oldValue, newValue in
+                    if let index = newValue, index < items.count {
+                        withAnimation(.easeInOut(duration: 0.8)) {
+                            proxy.scrollTo(index, anchor: .center)
+                        }
+                        onScrollComplete?()
+                    }
                 }
             }
         }
@@ -69,8 +81,8 @@ private extension HorizontalCarouselView {
 
         let normalizedDistance = min(distance / maxDistance, 1.0)
 
-        let minScale: CGFloat = 0.8
-        let maxScale: CGFloat = 1.2
+        let minScale: CGFloat = 0.9
+        let maxScale: CGFloat = 1.1
 
         return maxScale - (normalizedDistance * (maxScale - minScale))
     }
