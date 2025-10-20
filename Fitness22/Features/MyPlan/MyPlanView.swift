@@ -5,35 +5,76 @@
 //  Created by Mickael Belhassen on 20/10/2025.
 //
 
-import SwiftUI
 import ComposableArchitecture
+import SwiftUI
 
 struct MyPlanView: View {
     let store: StoreOf<MyPlanFeature>
 
-    let items: [Color] = (1...10).map { _ in Self.randomColor }
-    
     var body: some View {
-        HorizontalCarouselView(items: items) { color, index in
-            RoundedRectangle(cornerRadius: 25)
-                .fill(color.gradient)
-                .frame(width: 200, height: 200)
-                .padding(.horizontal, 4)
+        ZStack {
+            background()
+            sessions()
         }
         .onAppear {
             store.send(.onAppear)
         }
     }
-}
 
-// MARK: - Helper
-private extension MyPlanView {
-    static var randomColor: Color {
-        Color(
-            hue: Double.random(in: 0...1),
-            saturation: Double.random(in: 0.5...1),
-            brightness: Double.random(in: 0.7...1)
-        )
+    func background() -> some View {
+        Image(.chapter1Bg)
+            .resizable()
+            .scaledToFill()
+            .ignoresSafeArea()
+    }
+
+    func sessions() -> some View {
+        GeometryReader { proxy in
+            HorizontalCarouselView(items: store.sessions) { session, index in
+                ZStack(alignment: .top) {
+                    RoundedRectangle(cornerRadius: 25)
+                        .fill(.white.opacity(0.85))
+                    
+                    VStack {
+                        VStack {
+                            Text(session.chapterName)
+                            
+                            Divider()
+                            
+                            HStack {
+                                Label("\(session.length) min", image: .sessionDuration)
+                                Label(session.difficulty.rawValue, image: session.difficulty.imageName)
+                            }
+                        }
+                        .padding()
+                        
+                        Spacer()
+                        
+                        VStack {
+                            Text("\"\(session.quote)\"")
+                                .font(.caption)
+                                .italic()
+                                .multilineTextAlignment(.center)
+                                .lineLimit(3)
+                            
+                            Text("- \(session.quoteAuthor)")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                        
+                        Spacer()
+                        
+                        Button("Start") {
+                            store.send(.sessionTapped(index))
+                        }
+                        .padding(.bottom)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 16)
+                }
+                .frame(width: proxy.size.width * 0.7, height: proxy.size.width * 0.7)
+                .padding(.horizontal, 12)
+            }
+        }
     }
 }
-
