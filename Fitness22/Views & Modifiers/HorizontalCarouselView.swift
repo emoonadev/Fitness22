@@ -13,12 +13,11 @@ struct HorizontalCarouselView<Content: View, Item: Hashable>: View {
 
     @State private var focusedItem: Int = 0
     @State private var itemSize: CGSize = .zero
+    @State var isFrameConfigured = false
 
-    init(
-        items: [Item],
-        @ViewBuilder content: @escaping (Item, Int) -> Content
-    ) {
+    init(items: [Item], recommendedSize: CGSize, @ViewBuilder content: @escaping (Item, Int) -> Content) {
         self.items = items
+        self.itemSize = recommendedSize
         self.content = content
     }
 
@@ -35,10 +34,7 @@ struct HorizontalCarouselView<Content: View, Item: Hashable>: View {
                             )
 
                             content(item, index)
-                                .readFrame { rect in
-                                    guard itemSize == .zero else { return }
-                                    itemSize = rect.size
-                                }
+                                .padding(.top)
                                 .scaleEffect(scale)
                         }
                         .frame(width: itemSize.width > 0 ? itemSize.width : nil)

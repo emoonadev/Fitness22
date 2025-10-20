@@ -14,7 +14,14 @@ struct MyPlanView: View {
     var body: some View {
         ZStack {
             background()
-            sessions()
+
+            VStack {
+                header()
+                
+                Spacer()
+                sessions()
+                Spacer()
+            }
         }
         .onAppear {
             store.send(.onAppear)
@@ -27,58 +34,63 @@ struct MyPlanView: View {
             .scaledToFill()
             .ignoresSafeArea()
     }
+    
+    func header() -> some View {
+        VStack {
+            Text("MY PLAN")
+                .underline()
+            
+            Text("CHAPTER 1")
+            Text("Welcome Session")
+        }
+        .padding(.top, 40)
+    }
 
     func sessions() -> some View {
-        GeometryReader { proxy in
-            HorizontalCarouselView(items: store.sessions) { session, index in
-                ZStack(alignment: .top) {
-                    RoundedRectangle(cornerRadius: 25)
-                        .fill(.white.opacity(0.85))
-                    
+        HorizontalCarouselView(items: store.sessions, recommendedSize: CGSize(width: 300, height: 300)) { session, index in
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: 25)
+                    .fill(.white.opacity(0.85))
+
+                VStack {
                     VStack {
-                        VStack {
-                            Text(session.chapterName)
-                            
-                            Divider()
-                            
-                            HStack {
-                                Label("\(session.length) min", image: .sessionDuration)
-                                Label(session.difficulty.rawValue, image: session.difficulty.imageName)
-                            }
+                        Text(session.chapterName)
+
+                        Divider()
+
+                        HStack {
+                            Label("\(session.length) min", image: .sessionDuration)
+                            Label(session.difficulty.rawValue, image: session.difficulty.imageName)
                         }
-                        .padding()
-                        
-                        Spacer()
-                        
-                        VStack {
-                            Text("\"\(session.quote)\"")
-                                .font(.caption)
-                                .italic()
-                                .multilineTextAlignment(.center)
-                                .lineLimit(3)
-                            
-                            Text("- \(session.quoteAuthor)")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
-                        
-                        Spacer()
-                        
-                        Button("Start") {
-                            store.send(.sessionTapped(index))
-                        }
-                        .frame(minWidth: 100)
-                        .foregroundColor(.black)
-                        .padding(12)
-                        .background(.tiffanyBlue)
-                        .cornerRadius(25)
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 16)
+                    .padding()
+
+                    Spacer()
+
+                    VStack {
+                        Text("\"\(session.quote)\"")
+                            .multilineTextAlignment(.center)
+
+                        Text("- \(session.quoteAuthor)")
+                    }
+
+                    Spacer()
+
+                    Button("Start") {
+                        store.send(.sessionTapped(index))
+                    }
+                    .frame(minWidth: 100)
+                    .foregroundColor(.black)
+                    .padding(12)
+                    .background(.tiffanyBlue)
+                    .cornerRadius(25)
                 }
-                .frame(width: proxy.size.width * 0.7, height: proxy.size.width * 0.7)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 16)
             }
+            .frame(width: 300, height: 300)
+            .padding(.horizontal, 16)
         }
+        .frame(height: 350)
     }
 }
