@@ -15,6 +15,7 @@ struct MyPlanView: View {
             RoundedRectangle(cornerRadius: 25)
                 .fill(color.gradient)
                 .frame(width: 200, height: 200)
+                .padding(.horizontal, 4)
         }
     }
 }

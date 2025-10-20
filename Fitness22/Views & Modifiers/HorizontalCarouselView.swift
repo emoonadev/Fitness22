@@ -46,6 +46,7 @@ struct HorizontalCarouselView<Content: View, Item: Hashable>: View {
                 }
                 .scrollTargetLayout()
             }
+            .scrollIndicators(.hidden)
             .scrollTargetBehavior(.viewAligned)
             .safeAreaPadding(.horizontal, itemSize.width > 0 ? (geometry.size.width - itemSize.width) / 2 : 0)
             .onScrollTargetVisibilityChange(idType: Int.self) { targetIDs in
@@ -69,8 +70,8 @@ private extension HorizontalCarouselView {
 
         let normalizedDistance = min(distance / maxDistance, 1.0)
 
-        let minScale: CGFloat = 0.8
-        let maxScale: CGFloat = 1.2
+        let minScale: CGFloat = 0.9
+        let maxScale: CGFloat = 1.1
 
         return maxScale - (normalizedDistance * (maxScale - minScale))
     }
