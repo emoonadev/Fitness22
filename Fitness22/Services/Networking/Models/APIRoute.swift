@@ -8,5 +8,5 @@
 import Foundation
 
 enum APIRoute {
-    case getSession
+    case getSessions
 }
