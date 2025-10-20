@@ -11,13 +11,15 @@ import SwiftUI
 struct MyPlanView: View {
     let store: StoreOf<MyPlanFeature>
 
+    @State private var scrollToIndex: Int? = nil
+
     var body: some View {
         ZStack {
             background()
 
             VStack {
                 header()
-                
+
                 Spacer()
                 sessions()
                 Spacer()
@@ -25,6 +27,12 @@ struct MyPlanView: View {
         }
         .onAppear {
             store.send(.onAppear)
+        }
+        .onChange(of: store.shouldScrollToNextSession) { _, newValue in
+            if newValue {
+                let nextIncompleteSessionIndex = findNextIncompleteSessionIndex()
+                scrollToIndex = nextIncompleteSessionIndex
+            }
         }
     }
 
@@ -34,12 +42,12 @@ struct MyPlanView: View {
             .scaledToFill()
             .ignoresSafeArea()
     }
-    
+
     func header() -> some View {
         VStack {
             Text("MY PLAN")
                 .underline()
-            
+
             Text("CHAPTER 1")
             Text("Welcome Session")
         }
@@ -47,7 +55,7 @@ struct MyPlanView: View {
     }
 
     func sessions() -> some View {
-        HorizontalCarouselView(items: store.sessions, recommendedSize: CGSize(width: 300, height: 300)) { session, index in
+        HorizontalCarouselView(items: store.sessions, recommendedSize: CGSize(width: 300, height: 300), scrollToIndex: scrollToIndex, onScrollComplete: { scrollToIndex = nil }) { session, index in
             ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 25)
                     .fill(.white.opacity(0.85))
@@ -76,14 +84,17 @@ struct MyPlanView: View {
 
                     Spacer()
 
-                    Button("Did It") {
-                        store.send(.sessionDidTap(index))
+                    Button(store.completedSessionsIndexes.contains(index) ? "Completed" : "Did It") {
+                        if !store.completedSessionsIndexes.contains(index) {
+                            store.send(.sessionDidTap(index))
+                        }
                     }
                     .frame(minWidth: 100)
                     .foregroundColor(.black)
                     .padding(12)
-                    .background(.tiffanyBlue)
+                    .background(store.completedSessionsIndexes.contains(index) ? .gray : .tiffanyBlue)
                     .cornerRadius(25)
+                    .disabled(store.completedSessionsIndexes.contains(index))
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 16)
@@ -92,5 +103,14 @@ struct MyPlanView: View {
             .padding(.horizontal, 16)
         }
         .frame(height: 350)
+    }
+
+    private func findNextIncompleteSessionIndex() -> Int? {
+        for (index, _) in store.sessions.enumerated() {
+            if !store.completedSessionsIndexes.contains(index) {
+                return index
+            }
+        }
+        return nil
     }
 }

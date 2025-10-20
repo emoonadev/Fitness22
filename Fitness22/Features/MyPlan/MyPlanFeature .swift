@@ -15,6 +15,9 @@ struct MyPlanFeature {
     struct State: Equatable {
         var sessions: [Session] = []
         var completedSessionsIndexes = Set<Int>()
+        var isSessionsLoaded = false
+        var isCompletedSessionsLoaded = false
+        var shouldScrollToNextSession = false
     }
         
     enum Action {
@@ -26,6 +29,7 @@ struct MyPlanFeature {
         case displayErrorMSG(String)
         case sessionsDidMarkAsCompleted(Int)
         case sessionDidTap(Int)
+        case scrollToNextIncompleteSession
     }
     
     // MARK: Dependencies
@@ -59,8 +63,12 @@ struct MyPlanFeature {
                 }
             case let .sessionsLoaded(sessions):
                 state.sessions = sessions
+                state.isSessionsLoaded = true
+                return checkIfShouldScrollToNext(state: &state)
             case let .completedSessionIndexes(indexes):
                 state.completedSessionsIndexes = indexes
+                state.isCompletedSessionsLoaded = true
+                return checkIfShouldScrollToNext(state: &state)
             case .displayErrorMSG(_):
                 // Display error
                 break
@@ -75,9 +83,19 @@ struct MyPlanFeature {
                 }
             case let .sessionsDidMarkAsCompleted(index):
                 state.completedSessionsIndexes.insert(index)
+            case .scrollToNextIncompleteSession:
+                state.shouldScrollToNextSession = true
             }
             
             return .none
         }
+    }
+    
+    func checkIfShouldScrollToNext(state: inout State) -> Effect<Action> {
+        if state.isSessionsLoaded && state.isCompletedSessionsLoaded {
+            return .send(.scrollToNextIncompleteSession)
+        }
+        
+        return .none
     }
 }
