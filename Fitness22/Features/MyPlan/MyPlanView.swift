@@ -67,7 +67,11 @@ struct MyPlanView: View {
                         Button("Start") {
                             store.send(.sessionTapped(index))
                         }
-                        .padding(.bottom)
+                        .frame(minWidth: 100)
+                        .foregroundColor(.black)
+                        .padding(12)
+                        .background(.tiffanyBlue)
+                        .cornerRadius(25)
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 16)

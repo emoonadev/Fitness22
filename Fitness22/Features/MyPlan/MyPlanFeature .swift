@@ -45,7 +45,7 @@ struct MyPlanFeature {
                 }
             case let .sessionsLoaded(sessions):
                 state.sessions = sessions
-            case let .sessionLoadingFailed(_):
+            case .sessionLoadingFailed(_):
                 // Display error
                 break
             case let .sessionTapped(index):
