@@ -11,6 +11,12 @@ import ComposableArchitecture
 @Reducer
 struct MyPlanFeature {
         
+    struct AlertItem: Identifiable, Equatable {
+        let id = UUID()
+        let title: String
+        let message: String
+    }
+    
     @ObservableState
     struct State: Equatable {
         var sessions: [Session] = []
@@ -18,6 +24,7 @@ struct MyPlanFeature {
         var isSessionsLoaded = false
         var isCompletedSessionsLoaded = false
         var scrollToSessionIndex: Int? = nil
+        var alertItem: AlertItem? = nil
     }
         
     enum Action {
@@ -83,6 +90,10 @@ struct MyPlanFeature {
                 }
             case let .sessionsDidMarkAsCompleted(index):
                 state.completedSessionsIndexes.insert(index)
+                state.alertItem = AlertItem(
+                    title: "Session Completed!",
+                    message: "Great job! You've completed this session."
+                )
             case .scrollCompleted:
                 state.scrollToSessionIndex = nil
             }

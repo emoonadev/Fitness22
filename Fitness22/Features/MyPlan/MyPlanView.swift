@@ -26,6 +26,16 @@ struct MyPlanView: View {
         .onAppear {
             store.send(.onAppear)
         }
+        .alert(item: .constant(store.alertItem)) { alert in
+            Alert(
+                title: Text(alert.title),
+                message: Text(alert.message),
+                primaryButton: .default(Text("OK")) {
+                },
+                secondaryButton: .cancel(Text("Cancel")) {
+                }
+            )
+        }
     }
 
     func background() -> some View {
@@ -36,14 +46,26 @@ struct MyPlanView: View {
     }
 
     func header() -> some View {
-        VStack {
-            Text("MY PLAN")
-                .underline()
-
-            Text("CHAPTER 1")
-            Text("Welcome Session")
+        ZStack {
+            VStack {
+                Text("MY PLAN")
+                    .underline()
+                
+                Text("CHAPTER 1")
+                Text("Welcome Session")
+            }
         }
+        .frame(maxWidth: .infinity)
         .padding(.top, 40)
+        .overlay(alignment: .topLeading) {
+            Button {
+                // Display simple alert
+            } label: {
+                Image(.planInfo)
+            }
+            .padding(.top, 32)
+            .padding(.horizontal, 32)
+        }
     }
 
     func sessions() -> some View {
