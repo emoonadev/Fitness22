@@ -9,8 +9,38 @@ import SwiftUI
 
 struct AppView: View {
     
+    @State private var selectedTab = 0
+    
     var body: some View {
-        MyPlanView()
+        TabView(selection: $selectedTab) {
+            MyPlanView()
+                .tabItem {
+                    Image(selectedTab == 0 ? .tabBarMyplanSelected : .tabBarMyplanSelected)
+                    Text("My Plan")
+                }
+                .tag(0)
+            
+            Text("Library")
+                .tabItem {
+                    Image(selectedTab == 1 ? .tabBarLibrarySelected : .tabBarLibrarySelected)
+                    Text("Library")
+                }
+                .tag(1)
+            
+            Text("Milestones")
+                .tabItem {
+                    Image(selectedTab == 2 ? .tabBarAchievementsSelected : .tabBarAchievementsSelected)
+                    Text("Milestones")
+                }
+                .tag(2)
+            
+            Text("More")
+                .tabItem {
+                    Image(selectedTab == 3 ? .tabBarMoreSelected : .tabBarMoreSelected)
+                    Text("More")
+                }
+                .tag(3)
+        }
     }
     
 }
